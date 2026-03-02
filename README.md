@@ -15,7 +15,7 @@ Input a birthdate and target date. Get back cycle scores from -100 to +100, phas
 **Example output:**
 ```json
 {
-  "birthdate": "1989-04-27",
+  "birthdate": "1990-06-15",
   "targetDate": "2026-03-01",
   "daysLived": 13458,
   "physical": {
