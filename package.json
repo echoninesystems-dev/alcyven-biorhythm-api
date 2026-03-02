@@ -1,0 +1,33 @@
+{
+  "name": "alcyven-biorhythm-api",
+  "version": "1.0.0",
+  "description": "ALCYVEN Biorhythm API — Personal cycle intelligence for developers. Physical, Emotional, Intellectual, and Intuitive cycle calculations with compatibility scoring.",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "ts-node src/server.ts",
+    "start": "node dist/server.js",
+    "test": "ts-node src/tests.ts",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.0.0",
+    "typescript": "^5.3.0",
+    "ts-node": "^10.9.0",
+    "wrangler": "^3.0.0"
+  },
+  "keywords": [
+    "biorhythm",
+    "api",
+    "mcp",
+    "wellness",
+    "cycles",
+    "compatibility",
+    "alcyven"
+  ],
+  "author": "EchoNine Systems LLC",
+  "license": "UNLICENSED"
+}
