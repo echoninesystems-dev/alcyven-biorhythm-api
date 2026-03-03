@@ -67,7 +67,7 @@ const PERIODS = {
 } as const;
 
 const DISCLAIMER =
-  'Biorhythm data is provided for informational and entertainment purposes only and does not constitute medical, psychological, or professional advice.';
+  'This output is generated from a mathematical biorhythm model and is provided for informational and entertainment use only. It does not provide medical, psychological, legal, or financial advice and does not predict outcomes. Do not use it for diagnosis, treatment, or high-stakes decisions.';
 
 /**
  * Calculate the number of days between two dates.
@@ -120,31 +120,31 @@ export function determinePhase(
  */
 const INTERPRETATIONS: Record<string, Record<string, string>> = {
   physical: {
-    high: 'Physical cycle is in peak phase. Stamina, strength, and coordination are operating at elevated output. High-intensity execution windows are well-supported.',
+    high: 'Per the model, this is a high phase for the physical cycle. Stamina, strength, and coordination indicators are elevated. Some users use this as a planning cue for energy-intensive tasks; results vary by person.',
     neutral_rising: 'Physical cycle is building toward peak. Energy levels are climbing. Progressive workloads respond well during this phase.',
     neutral_falling: 'Physical cycle is descending from peak. Output remains available but is gradually tapering. Sustainable pacing is favored.',
-    low: 'Physical cycle is in recovery phase. The body processes and rebuilds during low phases. Rest and restoration activities are naturally supported.',
+    low: 'Per the model, this is a low phase for the physical cycle. Energy and stamina indicators are reduced. Some users treat this as a rest cue; results vary by person.',
     critical: 'Physical cycle is at a transition point — crossing from one phase to the next. Increased variability in stamina and coordination is common on critical days. Margin for error is reduced.',
   },
   emotional: {
-    high: 'Emotional cycle is at peak coherence. Interpersonal attunement, creative expression, and emotional resilience are heightened. High-bandwidth relational exchanges are well-timed.',
+    high: 'Per the model, this is a high phase for the emotional cycle. Sensitivity and social receptivity indicators are elevated. Results vary by person.',
     neutral_rising: 'Emotional cycle is rising. Mood and social engagement are gradually amplifying. Connection-oriented activities gain traction.',
     neutral_falling: 'Emotional cycle is tapering. Emotional output remains accessible but is moving toward a quieter phase. Internal processing becomes more prominent.',
-    low: 'Emotional cycle is in low phase. Sensitivity and introspection are naturally elevated. Solitary reflection and emotional processing are favored over high-stimulus social environments.',
+    low: 'Per the model, this is a low phase for the emotional cycle. Sensitivity and introspection indicators are naturally elevated per the model. Some users prefer solitary work during this phase; results vary by person.',
     critical: 'Emotional cycle is at a crossover point. Mood shifts and heightened reactivity are common on emotional critical days. High-stakes interpersonal decisions benefit from additional deliberation.',
   },
   intellectual: {
-    high: 'Intellectual cycle is at peak clarity. Analytical processing, strategic thinking, and information synthesis are operating at elevated capacity. Complex cognitive work is well-supported.',
+    high: 'Per the model, this is a high phase for the intellectual cycle. Focus and analytical indicators are elevated. Some users use this as a planning cue for complex tasks; results vary by person.',
     neutral_rising: 'Intellectual cycle is ascending. Mental bandwidth is expanding. Learning, planning, and problem-solving activities gain momentum.',
     neutral_falling: 'Intellectual cycle is declining from peak. Cognitive output remains functional but is transitioning toward consolidation. Reviewing and refining existing work is favorable.',
-    low: 'Intellectual cycle is in low phase. Rote tasks and familiar processes are better matched to this phase than novel problem-solving or strategic planning.',
+    low: 'Per the model, this is a low phase for the intellectual cycle. Some users prefer familiar or routine tasks during this phase; results vary by person.',
     critical: 'Intellectual cycle is at a transition point. Cognitive processing may show increased variability. Critical decisions and complex analysis benefit from verification and second review.',
   },
   intuitive: {
-    high: 'Intuitive cycle is at peak resonance. Pattern recognition, creative leaps, and gut-level signal clarity are heightened. Decisions that rely on synthesis over analysis are naturally supported.',
+    high: 'Per the model, this is a high phase for the intuitive cycle. Pattern recognition and synthesis indicators are elevated. Results vary by person.',
     neutral_rising: 'Intuitive cycle is rising. Perceptual sensitivity is increasing. Creative and integrative thinking gain organic support.',
     neutral_falling: 'Intuitive cycle is tapering. Intuitive signal remains accessible but is moving toward a quieter register. Analytical frameworks compensate effectively during this transition.',
-    low: 'Intuitive cycle is in low phase. Structured, evidence-based approaches are more reliable than intuitive leaps during this window.',
+    low: 'Per the model, this is a low phase for the intuitive cycle. Some users prefer analytical over intuitive approaches during this phase; results vary by person.',
     critical: 'Intuitive cycle is crossing zero. Signal clarity may fluctuate. Decisions that depend heavily on intuition benefit from grounding in additional data during critical day windows.',
   },
 };
