@@ -7,8 +7,6 @@
   "input": "../INPUT_SCHEMA.json",
   "dockerfile": "../Dockerfile",
   "storages": {
-    "dataset": {
-      "$ref": "./DATASET_SCHEMA.json"
-    }
+    "dataset": "./DATASET_SCHEMA.json"
   }
 }
