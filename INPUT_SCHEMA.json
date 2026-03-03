@@ -1,0 +1,65 @@
+{
+  "title": "ALCYVEN Biorhythm API",
+  "description": "Calculate biorhythm cycle scores, multi-day forecasts, and two-person compatibility using the ALCYVEN API by EchoNine Systems.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Mode",
+      "type": "string",
+      "description": "The type of biorhythm operation to perform.",
+      "enum": ["calculate", "forecast", "compatibility"],
+      "enumTitles": [
+        "Calculate — Single-date cycle scores",
+        "Forecast — Multi-day cycle chart data",
+        "Compatibility — Two-person cycle match"
+      ],
+      "editor": "select"
+    },
+    "birthdate": {
+      "title": "Birthdate",
+      "type": "string",
+      "description": "Date of birth in YYYY-MM-DD format. Required for calculate and forecast modes. Example: 1989-04-27",
+      "editor": "textfield",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "target_date": {
+      "title": "Target Date",
+      "type": "string",
+      "description": "The date to calculate biorhythms for, in YYYY-MM-DD format. Defaults to today. Used in calculate mode.",
+      "editor": "textfield",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "start_date": {
+      "title": "Start Date",
+      "type": "string",
+      "description": "Start date for the forecast in YYYY-MM-DD format. Defaults to today. Used in forecast mode.",
+      "editor": "textfield",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "days": {
+      "title": "Days",
+      "type": "integer",
+      "description": "Number of days to forecast (1–365). Default is 30. Used in forecast mode.",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 365,
+      "default": 30
+    },
+    "birthdate_1": {
+      "title": "Birthdate 1",
+      "type": "string",
+      "description": "First person's date of birth in YYYY-MM-DD format. Required for compatibility mode.",
+      "editor": "textfield",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "birthdate_2": {
+      "title": "Birthdate 2",
+      "type": "string",
+      "description": "Second person's date of birth in YYYY-MM-DD format. Required for compatibility mode.",
+      "editor": "textfield",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    }
+  },
+  "required": ["mode"]
+}
