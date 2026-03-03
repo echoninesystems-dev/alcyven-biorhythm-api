@@ -233,15 +233,114 @@ function getTodayISO(): string {
   return new Date().toISOString().split('T')[0];
 }
 
-// ─── Start Server ─────────────────────────────────────────────────────────────
+// ─── Start Server (stdio / local MCP) ─────────────────────────────────────────
 
-async function main() {
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
-  console.error('ALCYVEN Biorhythm API MCP Server running — EchoNine Systems LLC');
+if (typeof process !== 'undefined' && process.stdin && !process.env['WORKERS_RS_VERSION']) {
+  (async () => {
+    const transport = new StdioServerTransport();
+    await server.connect(transport);
+    console.error('ALCYVEN Biorhythm API MCP Server running — EchoNine Systems LLC');
+  })().catch((error) => {
+    console.error('Fatal error:', error);
+    process.exit(1);
+  });
 }
 
-main().catch((error) => {
-  console.error('Fatal error:', error);
-  process.exit(1);
-});
+// ─── Cloudflare Worker Fetch Handler ─────────────────────────────────────────
+
+const CORS_HEADERS: Record<string, string> = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Content-Type': 'application/json',
+};
+
+function jsonResponse(data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data, null, 2), { status, headers: CORS_HEADERS });
+}
+
+async function handleFetch(request: Request): Promise<Response> {
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: CORS_HEADERS });
+  }
+
+  const url = new URL(request.url);
+  // Strip leading /biorhythm prefix if present
+  const path = url.pathname.replace(/^\/biorhythm/, '') || '/';
+
+  try {
+    // ── GET / — health check ─────────────────────────────────────────────────
+    if (request.method === 'GET' && (path === '/' || path === '')) {
+      return jsonResponse({
+        name: 'ALCYVEN Biorhythm API',
+        version: '1.0.0',
+        author: 'EchoNine Systems LLC',
+        endpoints: {
+          calculate:     'POST /biorhythm/calculate',
+          forecast:      'POST /biorhythm/forecast',
+          compatibility: 'POST /biorhythm/compatibility',
+        },
+      });
+    }
+
+    if (request.method !== 'POST') {
+      return jsonResponse({ error: 'Method not allowed' }, 405);
+    }
+
+    const body = await request.json() as Record<string, unknown>;
+
+    // ── POST /calculate ───────────────────────────────────────────────────────
+    if (path === '/calculate') {
+      const birthdate  = body['birthdate'] as string;
+      const targetDate = (body['target_date'] as string) ?? getTodayISO();
+
+      const bdCheck    = validateBirthdate(birthdate);
+      if (!bdCheck.valid)  return jsonResponse({ error: bdCheck.error }, 400);
+      const tdCheck    = validateTargetDate(targetDate);
+      if (!tdCheck.valid)  return jsonResponse({ error: tdCheck.error }, 400);
+      const ordCheck   = validateDateOrder(birthdate, targetDate);
+      if (!ordCheck.valid) return jsonResponse({ error: ordCheck.error }, 400);
+
+      return jsonResponse(calculateBiorhythm(birthdate, targetDate));
+    }
+
+    // ── POST /forecast ────────────────────────────────────────────────────────
+    if (path === '/forecast') {
+      const birthdate = body['birthdate'] as string;
+      const startDate = (body['start_date'] as string) ?? getTodayISO();
+      const days      = body['days'] !== undefined ? Number(body['days']) : 30;
+
+      const bdCheck = validateBirthdate(birthdate);
+      if (!bdCheck.valid)   return jsonResponse({ error: bdCheck.error }, 400);
+      const sdCheck = validateTargetDate(startDate);
+      if (!sdCheck.valid)   return jsonResponse({ error: sdCheck.error }, 400);
+      const dCheck  = validateForecastDays(days);
+      if (!dCheck.valid)    return jsonResponse({ error: dCheck.error }, 400);
+
+      return jsonResponse(calculateForecast(birthdate, startDate, days));
+    }
+
+    // ── POST /compatibility ───────────────────────────────────────────────────
+    if (path === '/compatibility') {
+      const birthdate1 = body['birthdate_1'] as string;
+      const birthdate2 = body['birthdate_2'] as string;
+
+      const bd1Check = validateBirthdate(birthdate1);
+      if (!bd1Check.valid) return jsonResponse({ error: `birthdate_1: ${bd1Check.error}` }, 400);
+      const bd2Check = validateBirthdate(birthdate2);
+      if (!bd2Check.valid) return jsonResponse({ error: `birthdate_2: ${bd2Check.error}` }, 400);
+
+      return jsonResponse(calculateCompatibility(birthdate1, birthdate2));
+    }
+
+    return jsonResponse({ error: 'Not found' }, 404);
+
+  } catch {
+    return jsonResponse({ error: 'Internal server error' }, 500);
+  }
+}
+
+// Cloudflare Worker module export
+export default {
+  fetch: handleFetch,
+};
