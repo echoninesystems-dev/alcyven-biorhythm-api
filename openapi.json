@@ -1,0 +1,470 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "ALCYVEN Biorhythm API",
+    "description": "Personal cycle intelligence for developers. Calculate Physical, Emotional, Intellectual, and Intuitive biorhythm cycles with compatibility scoring and multi-day forecasts.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "EchoNine Systems LLC",
+      "email": "echoninesystems@gmail.com"
+    },
+    "license": {
+      "name": "UNLICENSED"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://alcyven-biorhythm-api.echonine.workers.dev",
+      "description": "Production (Cloudflare Workers)"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Health check",
+        "description": "Returns API name, version, and available endpoints.",
+        "operationId": "healthCheck",
+        "responses": {
+          "200": {
+            "description": "API is live",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                },
+                "example": {
+                  "name": "ALCYVEN Biorhythm API",
+                  "version": "1.0.0",
+                  "author": "EchoNine Systems LLC",
+                  "endpoints": {
+                    "calculate": "POST /biorhythm/calculate",
+                    "forecast": "POST /biorhythm/forecast",
+                    "compatibility": "POST /biorhythm/compatibility"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calculate": {
+      "post": {
+        "summary": "Calculate biorhythm scores",
+        "description": "Calculate Physical (23-day), Emotional (28-day), Intellectual (33-day), and Intuitive (38-day) cycle scores for a person on a specific date. Returns scores from -100 to +100, phase labels, critical day detection, and plain-language interpretations.",
+        "operationId": "calculateBiorhythm",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalculateRequest"
+              },
+              "example": {
+                "birthdate": "1989-04-27",
+                "target_date": "2026-03-03"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Biorhythm scores calculated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalculateResponse"
+                },
+                "example": {
+                  "birthdate": "1989-04-27",
+                  "targetDate": "2026-03-03",
+                  "daysLived": 13459,
+                  "physical": {
+                    "score": 88.79,
+                    "percentage": 88.79,
+                    "phase": "high",
+                    "isCriticalDay": false,
+                    "interpretation": "Physical cycle is in peak phase. Stamina, strength, and coordination are operating at elevated output."
+                  },
+                  "emotional": {
+                    "score": -90.1,
+                    "percentage": 90.1,
+                    "phase": "low",
+                    "isCriticalDay": false,
+                    "interpretation": "Emotional cycle is in low phase. Sensitivity and introspection are naturally elevated."
+                  },
+                  "intellectual": {
+                    "score": -81.46,
+                    "percentage": 81.46,
+                    "phase": "low",
+                    "isCriticalDay": false,
+                    "interpretation": "Intellectual cycle is in low phase. Rote tasks and familiar processes are better matched to this phase."
+                  },
+                  "intuitive": {
+                    "score": 91.58,
+                    "percentage": 91.58,
+                    "phase": "high",
+                    "isCriticalDay": false,
+                    "interpretation": "Intuitive cycle is at peak resonance. Pattern recognition and creative leaps are heightened."
+                  },
+                  "overallPhase": "Overall cycles are in neutral alignment.",
+                  "disclaimer": "Biorhythm data is provided for informational and entertainment purposes only."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "birthdate must be in YYYY-MM-DD format"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/forecast": {
+      "post": {
+        "summary": "Generate multi-day biorhythm forecast",
+        "description": "Returns daily cycle scores for Physical, Emotional, Intellectual, and Intuitive cycles across a specified date range. Ideal for building calendar views, chart data, and planning tools.",
+        "operationId": "forecastBiorhythm",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForecastRequest"
+              },
+              "example": {
+                "birthdate": "1989-04-27",
+                "start_date": "2026-03-01",
+                "days": 7
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Forecast generated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastResponse"
+                },
+                "example": {
+                  "birthdate": "1989-04-27",
+                  "startDate": "2026-03-01",
+                  "days": 7,
+                  "forecast": [
+                    {
+                      "date": "2026-03-01",
+                      "physical": 75.2,
+                      "emotional": -45.1,
+                      "intellectual": -60.3,
+                      "intuitive": 88.4
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/compatibility": {
+      "post": {
+        "summary": "Calculate two-person biorhythm compatibility",
+        "description": "Uses the permanent phase difference between each cycle pair to produce compatibility percentages for Physical, Emotional, Intellectual, and Intuitive domains, plus a composite score.",
+        "operationId": "calculateCompatibility",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompatibilityRequest"
+              },
+              "example": {
+                "birthdate_1": "1989-04-27",
+                "birthdate_2": "1992-11-14"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Compatibility calculated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompatibilityResponse"
+                },
+                "example": {
+                  "birthdate_1": "1989-04-27",
+                  "birthdate_2": "1992-11-14",
+                  "compatibility": {
+                    "physical": 82.5,
+                    "emotional": 67.3,
+                    "intellectual": 91.2,
+                    "intuitive": 74.8,
+                    "composite": 78.95
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "version": { "type": "string" },
+          "author": { "type": "string" },
+          "endpoints": {
+            "type": "object",
+            "properties": {
+              "calculate": { "type": "string" },
+              "forecast": { "type": "string" },
+              "compatibility": { "type": "string" }
+            }
+          }
+        }
+      },
+      "CalculateRequest": {
+        "type": "object",
+        "required": ["birthdate"],
+        "properties": {
+          "birthdate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Date of birth in YYYY-MM-DD format.",
+            "example": "1989-04-27"
+          },
+          "target_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "The date to calculate biorhythms for. Defaults to today.",
+            "example": "2026-03-03"
+          }
+        }
+      },
+      "CycleResult": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100,
+            "description": "Cycle score from -100 (full low) to +100 (full peak)."
+          },
+          "percentage": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Absolute percentage intensity regardless of phase."
+          },
+          "phase": {
+            "type": "string",
+            "enum": ["high", "low", "rising", "falling", "critical"],
+            "description": "Current phase of the cycle."
+          },
+          "isCriticalDay": {
+            "type": "boolean",
+            "description": "True if this is a critical transition day (zero crossing)."
+          },
+          "interpretation": {
+            "type": "string",
+            "description": "Plain-language interpretation of the cycle state."
+          }
+        }
+      },
+      "CalculateResponse": {
+        "type": "object",
+        "properties": {
+          "birthdate": { "type": "string" },
+          "targetDate": { "type": "string" },
+          "daysLived": {
+            "type": "integer",
+            "description": "Total days lived from birthdate to target date."
+          },
+          "physical": { "$ref": "#/components/schemas/CycleResult" },
+          "emotional": { "$ref": "#/components/schemas/CycleResult" },
+          "intellectual": { "$ref": "#/components/schemas/CycleResult" },
+          "intuitive": { "$ref": "#/components/schemas/CycleResult" },
+          "overallPhase": {
+            "type": "string",
+            "description": "Summary of the combined cycle alignment."
+          },
+          "disclaimer": { "type": "string" }
+        }
+      },
+      "ForecastRequest": {
+        "type": "object",
+        "required": ["birthdate"],
+        "properties": {
+          "birthdate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Date of birth in YYYY-MM-DD format.",
+            "example": "1989-04-27"
+          },
+          "start_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Start date for the forecast. Defaults to today.",
+            "example": "2026-03-01"
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365,
+            "default": 30,
+            "description": "Number of days to forecast.",
+            "example": 30
+          }
+        }
+      },
+      "ForecastDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Date in YYYY-MM-DD format."
+          },
+          "physical": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "emotional": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "intellectual": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "intuitive": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          }
+        }
+      },
+      "ForecastResponse": {
+        "type": "object",
+        "properties": {
+          "birthdate": { "type": "string" },
+          "startDate": { "type": "string" },
+          "days": { "type": "integer" },
+          "forecast": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ForecastDay" }
+          }
+        }
+      },
+      "CompatibilityRequest": {
+        "type": "object",
+        "required": ["birthdate_1", "birthdate_2"],
+        "properties": {
+          "birthdate_1": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "First person's date of birth in YYYY-MM-DD format.",
+            "example": "1989-04-27"
+          },
+          "birthdate_2": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Second person's date of birth in YYYY-MM-DD format.",
+            "example": "1992-11-14"
+          }
+        }
+      },
+      "CompatibilityScores": {
+        "type": "object",
+        "properties": {
+          "physical": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Physical cycle compatibility percentage."
+          },
+          "emotional": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Emotional cycle compatibility percentage."
+          },
+          "intellectual": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Intellectual cycle compatibility percentage."
+          },
+          "intuitive": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Intuitive cycle compatibility percentage."
+          },
+          "composite": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Overall composite compatibility score."
+          }
+        }
+      },
+      "CompatibilityResponse": {
+        "type": "object",
+        "properties": {
+          "birthdate_1": { "type": "string" },
+          "birthdate_2": { "type": "string" },
+          "compatibility": { "$ref": "#/components/schemas/CompatibilityScores" }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Human-readable error message."
+          }
+        }
+      }
+    }
+  }
+}
