@@ -4,6 +4,6 @@
   "title": "ALCYVEN Biorhythm API",
   "description": "Calculate biorhythm cycle scores, multi-day forecasts, and two-person compatibility. Powered by EchoNine Systems LLC.",
   "version": "1.0.0",
-  "input": "./INPUT_SCHEMA.json",
-  "dockerfile": "./Dockerfile"
+  "input": "../INPUT_SCHEMA.json",
+  "dockerfile": "../Dockerfile"
 }
