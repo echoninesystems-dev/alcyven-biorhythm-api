@@ -1,0 +1,114 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "mode": {
+      "title": "Mode",
+      "type": "string",
+      "description": "The calculation mode used: calculate, forecast, or compatibility."
+    },
+    "birthdate": {
+      "title": "Birthdate",
+      "type": "string",
+      "description": "Date of birth in YYYY-MM-DD format."
+    },
+    "targetDate": {
+      "title": "Target Date",
+      "type": "string",
+      "description": "The date biorhythms were calculated for."
+    },
+    "daysLived": {
+      "title": "Days Lived",
+      "type": "integer",
+      "description": "Total days lived from birthdate to target date."
+    },
+    "physical": {
+      "title": "Physical",
+      "type": "object",
+      "description": "Physical cycle result (23-day cycle)."
+    },
+    "emotional": {
+      "title": "Emotional",
+      "type": "object",
+      "description": "Emotional cycle result (28-day cycle)."
+    },
+    "intellectual": {
+      "title": "Intellectual",
+      "type": "object",
+      "description": "Intellectual cycle result (33-day cycle)."
+    },
+    "intuitive": {
+      "title": "Intuitive",
+      "type": "object",
+      "description": "Intuitive cycle result (38-day cycle)."
+    },
+    "overallPhase": {
+      "title": "Overall Phase",
+      "type": "string",
+      "description": "Summary of combined cycle alignment."
+    },
+    "disclaimer": {
+      "title": "Disclaimer",
+      "type": "string",
+      "description": "Legal disclaimer for this output."
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Biorhythm Results",
+      "transformation": {
+        "fields": [
+          "mode",
+          "birthdate",
+          "targetDate",
+          "daysLived",
+          "physical",
+          "emotional",
+          "intellectual",
+          "intuitive",
+          "overallPhase"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "mode": {
+            "label": "Mode",
+            "format": "text"
+          },
+          "birthdate": {
+            "label": "Birthdate",
+            "format": "text"
+          },
+          "targetDate": {
+            "label": "Target Date",
+            "format": "text"
+          },
+          "daysLived": {
+            "label": "Days Lived",
+            "format": "number"
+          },
+          "physical": {
+            "label": "Physical",
+            "format": "object"
+          },
+          "emotional": {
+            "label": "Emotional",
+            "format": "object"
+          },
+          "intellectual": {
+            "label": "Intellectual",
+            "format": "object"
+          },
+          "intuitive": {
+            "label": "Intuitive",
+            "format": "object"
+          },
+          "overallPhase": {
+            "label": "Overall Phase",
+            "format": "text"
+          }
+        }
+      }
+    }
+  }
+}
