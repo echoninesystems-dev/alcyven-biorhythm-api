@@ -5,3 +5,18 @@ compatibility_flags = ["nodejs_compat"]
 
 [vars]
 ENVIRONMENT = "production"
+
+# API Keys KV namespace — keys stored as apikey:{key} → JSON metadata
+[[kv_namespaces]]
+binding = "API_KEYS"
+id      = "95aefd2db5094858aa06c3406ef7a40e"
+
+# Durable Object rate limiter — token bucket per API key
+[[durable_objects.bindings]]
+name        = "RATE_LIMITER"
+class_name  = "RateLimiter"
+script_name = "alcyven-biorhythm-api"
+
+[[migrations]]
+tag                = "v1"
+new_sqlite_classes = ["RateLimiter"]

@@ -7,24 +7,29 @@
  *   forecast      — Multi-day cycle forecast
  *   compatibility — Two-person compatibility scores
  *
+ * Privacy: DOB is never logged or stored in Actor output.
  * Live API: https://alcyven-biorhythm-api.echonine.workers.dev
  */
 
 import { Actor } from 'apify';
 
 const API_BASE = 'https://alcyven-biorhythm-api.echonine.workers.dev';
+const API_KEY  = process.env.ALCYVEN_API_KEY ?? '';
 
 // ─── API Helper ───────────────────────────────────────────────────────────────
 
 async function callApi(endpoint, payload) {
     const url = `${API_BASE}/${endpoint}`;
 
+    // Log endpoint only — never log payload (contains DOB)
     console.log(`→ POST ${url}`);
-    console.log('  payload:', JSON.stringify(payload));
 
     const response = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+            'Content-Type': 'application/json',
+            'X-API-Key': API_KEY,
+        },
         body: JSON.stringify(payload),
     });
 
@@ -95,9 +100,12 @@ if (mode === 'calculate') {
     );
 }
 
-// ─── Save Output ──────────────────────────────────────────────────────────────
+// ─── Save Output (DOB-free) ───────────────────────────────────────────────────
 
-await Actor.pushData({ mode, ...result });
+// Strip any DOB fields from result before pushing to dataset
+const { birthdate: _b, birthdate1: _b1, birthdate2: _b2, ...safeResult } = result ?? {};
+
+await Actor.pushData({ mode, ...safeResult });
 
 console.log(`✅ ALCYVEN Biorhythm API — mode: ${mode} — completed.`);
 
